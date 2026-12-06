@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project A1 Editor</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b0f17;
+      color: #e2e8f0;
+      font-family: Consolas, "Cascadia Code", "Fira Code", monospace;
+      display: flex;
+      flex-direction: column;
+    }
+    #editor-shell {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+    }
+    #editor-root {
+      width: 100%;
+      height: 100%;
+    }
+    #fallback-wrap {
+      display: none;
+      width: 100%;
+      height: 100%;
+      background-color: #0b0f17;
+      flex-direction: row;
+    }
+    #fallback-gutter {
+      width: 48px;
+      flex-shrink: 0;
+      padding: 12px 8px 12px 4px;
+      box-sizing: border-box;
+      background-color: #0e1420;
+      border-right: 1px solid #1e293b;
+      color: #475569;
+      font-size: 13.5px;
+      line-height: 1.5;
+      text-align: right;
+      user-select: none;
+      overflow: hidden;
+      white-space: pre;
+    }
+    #fallback-editor {
+      flex: 1 1 auto;
+      height: 100%;
+      box-sizing: border-box;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 12px 14px;
+      background-color: #0b0f17;
+      color: #e2e8f0;
+      font-family: Consolas, "Cascadia Code", monospace;
+      font-size: 13.5px;
+      line-height: 1.5;
+      tab-size: 4;
+      white-space: pre;
+      overflow: auto;
+    }
+    #status-strip {
+      height: 22px;
+      flex-shrink: 0;
+      background-color: #0f1521;
+      border-top: 1px solid #1e293b;
+      color: #64748b;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      user-select: none;
+    }
+    .status-accent {
+      color: #38bdf8;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div id="editor-shell">
+    <div id="editor-root"></div>
+    <div id="fallback-wrap">
+      <div id="fallback-gutter">1</div>
+      <textarea id="fallback-editor" spellcheck="false" wrap="off"></textarea>
+    </div>
+  </div>
+  <div id="status-strip">
+    <span><span class="status-accent">LUAU</span> &bull; <span id="mode-badge">LOADING</span></span>
+    <span id="cursor-badge">Ln 1, Col 1 &bull; 0 chars</span>
+  </div>
+
+  <script>
+    (function () {
+      var monacoEditor = null;
+      var usingFallback = false;
+      var pendingValue = '-- Project A1 Luau Editor\nprint("Project A1 Ready")\n';
+      var suppressChangeEvent = false;
+      var fallbackWrap = document.getElementById('fallback-wrap');
+      var fallbackEl = document.getElementById('fallback-editor');
+      var gutterEl = document.getElementById('fallback-gutter');
+      var modeBadge = document.getElementById('mode-badge');
+      var cursorBadge = document.getElementById('cursor-badge');
+
+      function postToHost(payload) {
+        if (window.chrome && window.chrome.webview) {
+          window.chrome.webview.postMessage(JSON.stringify(payload));
+        }
+      }
+
+      function updateStatus(line, col, len) {
+        cursorBadge.textContent = 'Ln ' + line + ', Col ' + col + ' \u2022 ' + len + ' chars';
+      }
+
+      function syncFallbackGutter() {
+        var text = fallbackEl.value || '';
+        var lines = text.split('\n').length;
+        var out = [];
+        for (var i = 1; i <= lines; i++) {
+          out.push(i);
+        }
+        gutterEl.textContent = out.join('\n');
+        gutterEl.scrollTop = fallbackEl.scrollTop;
+      }
+
+      function updateFallbackCursor() {
+        var pos = fallbackEl.selectionStart || 0;
+        var text = fallbackEl.value || '';
+        var head = text.substring(0, pos);
+        var parts = head.split('\n');
+        updateStatus(parts.length, parts[parts.length - 1].length + 1, text.length);
+      }
+
+      window.setEditorContent = function (text) {
+        pendingValue = typeof text === 'string' ? text : '';
+        if (monacoEditor) {
+          suppressChangeEvent = true;
+          monacoEditor.setValue(pendingValue);
+          suppressChangeEvent = false;
+          var pos = monacoEditor.getPosition() || { lineNumber: 1, column: 1 };
+          updateStatus(pos.lineNumber, pos.column, pendingValue.length);
+        } else if (usingFallback) {
+          fallbackEl.value = pendingValue;
+          syncFallbackGutter();
+          updateFallbackCursor();
+        }
+      };
+
+      window.getEditorContent = function () {
+        if (monacoEditor) {
+          return monacoEditor.getValue();
+        }
+        if (usingFallback) {
+          return fallbackEl.value;
+        }
+        return pendingValue;
+      };
+
+      window.focusEditor = function () {
+        if (monacoEditor) {
+          monacoEditor.focus();
+        } else if (usingFallback) {
+          fallbackEl.focus();
+        }
+      };
+
+      window.formatEditor = function () {
+        if (monacoEditor) {
+          monacoEditor.getAction('editor.action.formatDocument').run();
+        }
+      };
+
+      function enableFallback() {
+        usingFallback = true;
+        document.getElementById('editor-root').style.display = 'none';
+        fallbackWrap.style.display = 'flex';
+        fallbackEl.value = pendingValue;
+        modeBadge.textContent = 'OFFLINE';
+        syncFallbackGutter();
+        updateFallbackCursor();
+
+        fallbackEl.addEventListener('scroll', function () {
+          gutterEl.scrollTop = fallbackEl.scrollTop;
+        });
+
+        fallbackEl.addEventListener('input', function () {
+          syncFallbackGutter();
+          updateFallbackCursor();
+          postToHost({ type: 'contentChanged', content: fallbackEl.value });
+        });
+
+        fallbackEl.addEventListener('click', updateFallbackCursor);
+        fallbackEl.addEventListener('keyup', updateFallbackCursor);
+
+        fallbackEl.addEventListener('keydown', function (e) {
+          if (e.ctrlKey && e.key === 'Enter') {
+            e.preventDefault();
+            postToHost({ type: 'execute', content: fallbackEl.value });
+          } else if (e.ctrlKey && (e.key === 's' || e.key === 'S')) {
+            e.preventDefault();
+            postToHost({ type: 'save', content: fallbackEl.value });
+          } else if (e.key === 'Tab') {
+            e.preventDefault();
+            var start = fallbackEl.selectionStart;
+            var end = fallbackEl.selectionEnd;
+            fallbackEl.value = fallbackEl.value.substring(0, start) + '    ' + fallbackEl.value.substring(end);
+            fallbackEl.selectionStart = fallbackEl.selectionEnd = start + 4;
+            syncFallbackGutter();
+            updateFallbackCursor();
+            postToHost({ type: 'contentChanged', content: fallbackEl.value });
+          }
+        });
+
+        postToHost({ type: 'ready', mode: 'fallback' });
+      }
+
+      function registerLuauCompletions(monaco) {
+        var keywords = [
+          'getgenv', 'getrenv', 'getreg', 'getgc', 'filtergc',
+          'getrawmetatable', 'setrawmetatable', 'setreadonly', 'isreadonly', 'make_readonly', 'make_writeable',
+          'hookfunction', 'replaceclosure', 'hookmetamethod', 'newcclosure', 'clonefunction',
+          'islclosure', 'iscclosure', 'isexecutorclosure', 'checkcaller',
+          'getnamecallmethod', 'setnamecallmethod',
+          'getcallingscript', 'getrunningscripts', 'getloadedmodules', 'getscriptbytecode', 'getscriptclosure',
+          'getthreadidentity', 'setthreadidentity', 'getidentity', 'setidentity',
+          'cloneref', 'compareinstances', 'gethui', 'getinstances', 'getnilinstances',
+          'getconnections', 'firesignal', 'fireclickdetector', 'firetouchinterest', 'fireproximityprompt',
+          'loadstring', 'identifyexecutor', 'getexecutorname', 'queue_on_teleport', 'queueonteleport',
+          'setclipboard', 'toclipboard', 'getclipboard', 'request', 'http_request', 'httpget',
+          'crypt', 'crypt.hash', 'crypt.base64encode', 'crypt.base64decode', 'crypt.generatebytes', 'crypt.generatekey',
+          'base64_encode', 'base64_decode', 'zstdcompress', 'zstddecompress',
+          'readfile', 'writefile', 'appendfile', 'isfile', 'isfolder', 'makefolder', 'listfiles', 'delfile', 'delfolder',
+          'Drawing', 'WebSocket', 'task', 'game', 'workspace', 'Players', 'ReplicatedStorage', 'RunService'
+        ];
+
+        monaco.languages.registerCompletionItemProvider('lua', {
+          provideCompletionItems: function (model, position) {
+            var word = model.getWordUntilPosition(position);
+            var range = {
+              startLineNumber: position.lineNumber,
+              endLineNumber: position.lineNumber,
+              startColumn: word.startColumn,
+              endColumn: word.endColumn
+            };
+            return {
+              suggestions: keywords.map(function (kw) {
+                return {
+                  label: kw,
+                  kind: monaco.languages.CompletionItemKind.Function,
+                  insertText: kw,
+                  range: range
+                };
+              })
+            };
+          }
+        });
+      }
+
+      function initMonaco() {
+        var script = document.createElement('script');
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.47.0/min/vs/loader.min.js';
+        script.async = true;
+
+        var timeoutId = setTimeout(function () {
+          if (!monacoEditor) {
+            enableFallback();
+          }
+        }, 4000);
+
+        script.onerror = function () {
+          clearTimeout(timeoutId);
+          enableFallback();
+        };
+
+        script.onload = function () {
+          if (!window.require) {
+            clearTimeout(timeoutId);
+            enableFallback();
+            return;
+          }
+
+          window.require.config({
+            paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.47.0/min/vs' }
+          });
+
+          window.require(['vs/editor/editor.main'], function () {
+            clearTimeout(timeoutId);
+
+            monaco.editor.defineTheme('a1-dark', {
+              base: 'vs-dark',
+              inherit: true,
+              rules: [
+                { token: 'comment', foreground: '64748B', fontStyle: 'italic' },
+                { token: 'keyword', foreground: '38BDF8' },
+                { token: 'string', foreground: '86EFAC' },
+                { token: 'number', foreground: 'FBBF24' }
+              ],
+              colors: {
+                'editor.background': '#0B0F17',
+                'editor.foreground': '#E2E8F0',
+                'editorLineNumber.foreground': '#475569',
+                'editorLineNumber.activeForeground': '#38BDF8',
+                'editor.lineHighlightBackground': '#111827',
+                'editorCursor.foreground': '#38BDF8',
+                'editor.selectionBackground': '#1E3A5F'
+              }
+            });
+
+            registerLuauCompletions(monaco);
+
+            monacoEditor = monaco.editor.create(document.getElementById('editor-root'), {
+              value: pendingValue,
+              language: 'lua',
+              theme: 'a1-dark',
+              automaticLayout: true,
+              fontSize: 13.5,
+              fontFamily: 'Consolas, "Cascadia Code", monospace',
+              minimap: { enabled: false },
+              scrollBeyondLastLine: false,
+              smoothScrolling: true,
+              cursorBlinking: 'smooth',
+              tabSize: 4
+            });
+
+            modeBadge.textContent = 'MONACO';
+            updateStatus(1, 1, pendingValue.length);
+
+            monacoEditor.onDidChangeModelContent(function () {
+              if (!suppressChangeEvent) {
+                var val = monacoEditor.getValue();
+                var pos = monacoEditor.getPosition() || { lineNumber: 1, column: 1 };
+                updateStatus(pos.lineNumber, pos.column, val.length);
+                postToHost({ type: 'contentChanged', content: val });
+              }
+            });
+
+            monacoEditor.onDidChangeCursorPosition(function (ev) {
+              updateStatus(ev.position.lineNumber, ev.position.column, monacoEditor.getValue().length);
+            });
+
+            monacoEditor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, function () {
+              postToHost({ type: 'execute', content: monacoEditor.getValue() });
+            });
+
+            monacoEditor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, function () {
+              postToHost({ type: 'save', content: monacoEditor.getValue() });
+            });
+
+            postToHost({ type: 'ready', mode: 'monaco' });
+          });
+        };
+
+        document.head.appendChild(script);
+      }
+
+      initMonaco();
+    })();
+  </script>
+</body>
+</html>
