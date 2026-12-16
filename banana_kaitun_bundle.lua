@@ -987,7 +987,7 @@ local function toTarget(targetCF, snapThreshold, customSpeed)
     local isSea2 = (placeId == 4442272183 or placeId == 79091703265657)
     local isSea3 = (placeId == 7449423635 or placeId == 100117331123089)
 
-    -- Sea 1 Underwater City (via Whirlpool portal) & dynamic TeleportSpawn if beneficial
+    -- Sea 1 Underwater City (via Whirlpool portal) & Upper/Lower Sky portals
     if isSea1 then
         if hPos.X > 50000 and pPos.X < 50000 then
             local exitCF = CFrame.new(61163.85, 11.76, 1819.78)
@@ -1010,6 +1010,29 @@ local function toTarget(targetCF, snapThreshold, customSpeed)
                 TweenManager.CancelCurrent()
                 task.wait(0.5)
                 return
+            end
+        elseif hPos.X < 50000 and pPos.X < 50000 then
+            local lastSkyPortal = getgenv().__BananaSkyPortalAt or 0
+            if (tick() - lastSkyPortal) >= 2.5 and comm then
+                if hPos.Y < 2500 and pPos.Y > 4000 then
+                    local upperExit = Vector3.new(-7894.62, 5547.14, -380.29)
+                    if (pPos - upperExit).Magnitude + 500 < currentDist then
+                        getgenv().__BananaSkyPortalAt = tick()
+                        pcall(function() comm:InvokeServer("requestEntrance", upperExit) end)
+                        TweenManager.CancelCurrent()
+                        task.wait(0.45)
+                        return
+                    end
+                elseif hPos.Y > 4000 and pPos.Y < 2500 then
+                    local lowerExit = Vector3.new(-4607.82, 872.54, -1667.56)
+                    if (pPos - lowerExit).Magnitude + 500 < currentDist then
+                        getgenv().__BananaSkyPortalAt = tick()
+                        pcall(function() comm:InvokeServer("requestEntrance", lowerExit) end)
+                        TweenManager.CancelCurrent()
+                        task.wait(0.45)
+                        return
+                    end
+                end
             end
         end
     end
@@ -1654,10 +1677,10 @@ Data.Quests = {
 	{ Min = 325, Max = 374, Quest = "MagmaQuest", Id = 2, Mob = "Military Spy", PosQ = CFrame.new(-5313.37012, 10.9500084, 8515.29395), PosM = CFrame.new(-5802.8681640625, 86.262413024902, 8828.859375) },
 	{ Min = 375, Max = 399, Quest = "FishmanQuest", Id = 1, Mob = "Fishman Warrior", PosQ = CFrame.new(61122.65234375, 18.497442245483, 1569.3997802734), PosM = CFrame.new(60878.30078125, 18.482830047607, 1543.7574462891) },
 	{ Min = 400, Max = 449, Quest = "FishmanQuest", Id = 2, Mob = "Fishman Commando", PosQ = CFrame.new(61122.65234375, 18.497442245483, 1569.3997802734), PosM = CFrame.new(61922.6328125, 18.482830047607, 1493.9343261719) },
-	{ Min = 450, Max = 474, Quest = "SkyExp1Quest", Id = 1, Mob = "God's Guard", PosQ = CFrame.new(-4721.88867, 843.874695, -1949.96643), PosM = CFrame.new(-4234.55, 1089.33, -267.37) },
-	{ Min = 475, Max = 524, Quest = "SkyExp1Quest", Id = 2, Mob = "Shanda", PosQ = CFrame.new(-5949.0673828125, 5467.93994140625, 2086.51513671875), PosM = CFrame.new(-5950.41, 5470.0, 1800.0) },
-	{ Min = 525, Max = 549, Quest = "SkyExp2Quest", Id = 1, Mob = "Royal Squad", PosQ = CFrame.new(-7033.1005859375, 5590.57421875, 1353.10693359375), PosM = CFrame.new(-6800.0, 5552.0, 1220.0) },
-	{ Min = 550, Max = 624, Quest = "SkyExp2Quest", Id = 2, Mob = "Royal Soldier", PosQ = CFrame.new(-7033.1005859375, 5590.57421875, 1353.10693359375), PosM = CFrame.new(-7050.0, 5542.0, 930.0) },
+	{ Min = 450, Max = 474, Quest = "SkyExp1Quest", Id = 1, Mob = "God's Guard", PosQ = CFrame.new(-4820.9, 936.8, -1152.0), PosM = CFrame.new(-4227.3, 1088.0, -567.6) },
+	{ Min = 475, Max = 524, Quest = "SkyExp1Quest", Id = 2, Mob = "Shanda", PosQ = CFrame.new(-4820.9, 936.8, -1152.0), PosM = CFrame.new(-5956.5, 5467.8, 1750.6) },
+	{ Min = 525, Max = 549, Quest = "SkyExp2Quest", Id = 1, Mob = "Royal Squad", PosQ = CFrame.new(-5949.1, 5467.9, 2086.5), PosM = CFrame.new(-6690.0, 5551.4, 1318.3) },
+	{ Min = 550, Max = 624, Quest = "SkyExp2Quest", Id = 2, Mob = "Royal Soldier", PosQ = CFrame.new(-5949.1, 5467.9, 2086.5), PosM = CFrame.new(-7138.5, 5541.1, 1050.8) },
 	{ Min = 625, Max = 649, Quest = "FountainQuest", Id = 1, Mob = "Galley Pirate", PosQ = CFrame.new(5259.81982, 37.3500175, 4050.0293), PosM = CFrame.new(5551.0219726562, 78.901351928711, 3930.4128417969) },
 	{ Min = 650, Max = 699, Quest = "FountainQuest", Id = 2, Mob = "Galley Captain", PosQ = CFrame.new(5259.81982, 37.3500175, 4050.0293), PosM = CFrame.new(5441.9516601562, 42.502059936523, 4950.09375) },
 	{ Min = 700, Max = 724, Quest = "Area1Quest", Id = 1, Mob = "Raider", PosQ = CFrame.new(-429.543518, 71.7699966, 1836.18188), PosM = CFrame.new(-728.32672119141, 52.779319763184, 2345.7705078125) },
@@ -1846,23 +1869,86 @@ local function GetGuideData()
     return GuideCache.Mod and GuideCache.Mod.Data
 end
 
+local QUEST_NPC_HINTS = {
+    SkyQuest = { "Sky Quest Giver 1", "Sky Quest Giver" },
+    SkyExp1Quest = { "Sky Quest Giver 2", "Sky Area 1 Quest Giver", "Mole" },
+    SkyExp2Quest = { "Sky Quest Giver 3", "Sky Area 2 Quest Giver" },
+    SubmergedQuest1 = { "Submerged Quest Giver 1" },
+    SubmergedQuest2 = { "Submerged Quest Giver 2" },
+    SubmergedQuest3 = { "Submerged Quest Giver 3" },
+}
+
+local function ResolveQuestNPCByName(npcName)
+    if not npcName then return nil end
+    local wsNPCs = Workspace:FindFirstChild("NPCs")
+    if wsNPCs then
+        local npc = wsNPCs:FindFirstChild(npcName)
+        if npc then
+            local root = npc:FindFirstChild("HumanoidRootPart") or npc:FindFirstChild("Head")
+            local pos = root and root.Position or (npc:IsA("Model") and npc:GetPivot().Position)
+            if pos and pos.Magnitude > 50 then return CFrame.new(pos) end
+        end
+    end
+    local okNM, nm = pcall(function()
+        local mod = ReplicatedStorage:FindFirstChild("NPCManager")
+        return mod and require(mod) or nil
+    end)
+    if okNM and nm and type(nm.getNPCsByName) == "function" then
+        local okList, list = pcall(function() return nm.getNPCsByName(npcName) end)
+        if okList and type(list) == "table" and list[1] and list[1]._modelState and list[1]._modelState._instance then
+            local inst = list[1]._modelState._instance
+            local okP, cf = pcall(function()
+                local root = inst:FindFirstChild("HumanoidRootPart")
+                return (root and root.CFrame) or inst:GetPivot()
+            end)
+            if okP and cf and cf.Position.Magnitude > 50 then
+                return CFrame.new(cf.Position)
+            end
+        end
+    end
+    return nil
+end
+
 local function GetLiveQuestNPCCF(questName, questLevel)
     local gd = GetGuideData()
     local npcList = gd and gd.NPCList
     if type(npcList) == "table" then
         local fallbackPos = nil
+        local fallbackName = nil
         for _, info in pairs(npcList) do
-            if type(info) == "table" and info.InternalQuestName == questName and info.Position then
-                local pos = typeof(info.Position) == "CFrame" and info.Position.Position or info.Position
-                if typeof(pos) == "Vector3" then
-                    if info.Levels and questLevel and table.find(info.Levels, questLevel) then
-                        return CFrame.new(pos)
+            if type(info) == "table" and info.InternalQuestName == questName then
+                local matchedLevel = false
+                if type(info.Levels) == "table" and questLevel then
+                    for _, lv in pairs(info.Levels) do
+                        if tonumber(lv) == questLevel then
+                            matchedLevel = true
+                            break
+                        end
                     end
-                    fallbackPos = fallbackPos or CFrame.new(pos)
+                end
+                local pos = info.Position and (typeof(info.Position) == "CFrame" and info.Position.Position or info.Position)
+                local cf = (typeof(pos) == "Vector3" and pos.Magnitude > 50) and CFrame.new(pos) or ResolveQuestNPCByName(info.NPCName)
+                if cf then
+                    if matchedLevel then
+                        return cf
+                    end
+                    fallbackPos = fallbackPos or cf
+                    fallbackName = fallbackName or info.NPCName
                 end
             end
         end
         if fallbackPos then return fallbackPos end
+        if fallbackName then
+            local cf = ResolveQuestNPCByName(fallbackName)
+            if cf then return cf end
+        end
+    end
+    local hints = QUEST_NPC_HINTS[questName]
+    if hints then
+        for _, npcName in ipairs(hints) do
+            local cf = ResolveQuestNPCByName(npcName)
+            if cf then return cf end
+        end
     end
     return nil
 end
@@ -4569,19 +4655,21 @@ task.spawn(function()
                 pcall(function()
                     local npcs = Workspace:FindFirstChild("NPCs")
                     if npcs then
+                        local bestDist = 250
                         for _, npc in ipairs(npcs:GetChildren()) do
-                            if npc:IsA("Model") and (npc.Name:find("Quest") or npc.Name:find(quest.Quest) or npc.Name == "Marine Leader") then
+                            if npc:IsA("Model") and (npc.Name:find("Quest") or npc.Name:find(quest.Quest) or npc.Name == "Marine Leader" or npc.Name == "Mole") then
                                 local root = npc:FindFirstChild("HumanoidRootPart") or npc:FindFirstChild("Head")
-                                if root and (root.Position - livePosQ.Position).Magnitude <= 120 then
+                                local d = root and (root.Position - livePosQ.Position).Magnitude or math.huge
+                                if d <= bestDist then
+                                    bestDist = d
                                     targetQ = root.CFrame
-                                    break
                                 end
                             end
                         end
                     end
                 end)
                 -- Hover slightly above the NPC ring to invoke StartQuest without triggering old Dialogue UI
-                local approachQ = CFrame.new(targetQ.Position + Vector3.new(0, 10, 4))
+                local approachQ = CFrame.new(targetQ.Position + Vector3.new(0, 6, 4))
                 toTarget(approachQ, 8)
                 local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
                 if hrp and (hrp.Position - targetQ.Position).Magnitude <= 22 and comm then
