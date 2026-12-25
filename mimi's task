@@ -1,8 +1,125 @@
-so i am currently hitting 57 is the unc benchmark of projecta1.exe
-the code to benchmark 
+so during the UNC test we got this but it crashed roblox with this in the console
+[15:13:51] [INFO] Workspace ready at: D:\special\banan hub\projrct a1  exe\New folder\A1.UI\bin\Release\
+[15:13:51] [INFO] Studio Live Bridge listening on http://127.0.0.1:21849/
+[15:13:51] [INFO] MCP control bridge ready (\\.\pipe\A1UiControl).
+[15:13:55] [INFO] Editor ready (monaco)
+[15:14:19] [INFO] Launched injector (--mode manual --noremap): D:\special\banan hub\projrct a1  exe\New folder\A1.UI\bin\Release\A1.Injector.exe
+[15:14:20] [INFO] Attached to WaitingHybridScriptsJob (version-52ce6b53b208434f).
+[15:14:20] [INFO] Connected to A1.Module pipe.
+[15:14:20] [INFO] [A1.Injector] patch probe: 0/12
+[A1.Injector] .byfron remap/patches skipped by A1_NO_PATCHES
+[A1.Injector] Injecting D:\special\banan hub\projrct a1  exe\New folder\A1.UI\bin\Release\A1.Module.dll into PID 9644 (mode=manual)...
+[A1.Injector] Manual mapped image at 0x22cd8ab0000, entry 0x22cd8ab1320 (map=47ms)
+[A1.Injector] CFG region 0x22cd8ab1000 size 0x2d3000 alloc 0x22cd8ab0000 state 0x1000 prot 0x20
+[A1.Injector] CFG mark 0x22cd8ab1000 size 0x2d3000 offsets=184889 ok=0 err=87
+[A1.Injector] one-shot wait skipped (keeper guard handles sweeps)
+[A1.Injector] strip wait: saw=0 at 0ms restoreOk=0 oldProt=0x0 armEntry=0x22cd8ab40a0 entryRva=0x1320
+[A1.Injector] no strip observed; arming module anyway.
+[A1.Injector] dispatch 0x22cd8ab1320 completions=5 ok=1
+[A1.Injector] dispatch 0x22cd8ab40a0 completions=5 ok=1
+[A1.Injector] Protection watchdog started.
+[A1.Injector] Module dispatched; waiting up to 25 s for the executor pipe...
+[A1.Injector] Attached! Named pipe \\.\pipe\A1Executor is ready.
+[15:14:33] [INFO] Attached to WaitingHybridScriptsJob (version-52ce6b53b208434f).
+[15:14:46] [INFO] Attached to WaitingHybridScriptsJob (version-52ce6b53b208434f).
+[15:14:52] [INFO] Sent 28 bytes to Module pipe.
+[15:14:52] [INFO] Script received (28 bytes), enqueueing.
+[15:14:52] [INFO] Step draining 1 script(s).
+[15:14:52] [INFO] Registered 110+ Project A1 UNC/sUNC globals (debug, crypt/aes, lz4, zstd, cache, Drawing, WebSocket, reflection, input).
+[15:14:52] [INFO] Resuming RSB1 chunk (17789B) on child thread, tid=3308.
+[15:14:52] [INFO] Dispatched RSB1 chunk (17789B) on child thread, resume status=0.
+[15:14:52] [INFO] Resuming RSB1 chunk (109B) on child thread, tid=3308.
+[15:14:52] [PRINT] HIII
+[15:14:52] [INFO] Dispatched RSB1 chunk (109B) on child thread, resume status=0.
+[15:14:53] [INFO] Sent 28 bytes to Module pipe.
+[15:14:53] [INFO] Script received (28 bytes), enqueueing.
+[15:14:53] [INFO] Step draining 1 script(s).
+[15:14:53] [INFO] Resuming RSB1 chunk (109B) on child thread, tid=3308.
+[15:14:53] [PRINT] HIII
+[15:14:53] [INFO] Dispatched RSB1 chunk (109B) on child thread, resume status=0.
+[15:14:58] [INFO] Module is syncing across sweep — waiting for pipe reconnect...
+[15:15:02] [INFO] Attached to WaitingHybridScriptsJob (version-52ce6b53b208434f).
+[15:15:02] [INFO] Sent 196 bytes to Module pipe.
+[15:15:02] [INFO] Script received (196 bytes), enqueueing.
+[15:15:02] [INFO] Step draining 1 script(s).
+[15:15:02] [INFO] Resuming RSB1 chunk (225B) on child thread, tid=3308.
+[15:15:03] [PRINT] [Vyperia UNC] Behavioral diagnostics
+[15:15:03] [WARN] [Vyperia UNC] This is not an official UNC/sUNC certification.
+[15:15:03] [PRINT] [Vyperia UNC] PASS = stated assertions passed; UNTESTED/BLOCKED are never passes.
+[15:15:03] [PRINT] [Vyperia UNC] Options: getgenv().VyperiaUNCConfig = {Only = {...}, Exclude = {...}, Network = false, Timeout = 8, Delay = 0.03, ScriptFixture = instance}
+[15:15:03] [WARN] [Vyperia UNC] Native crashes or non-yielding native hangs cannot be contained by Luau timeouts.
+[15:15:03] [INFO] Dispatched RSB1 chunk (225B) on child thread, resume status=1.
+[15:15:03] [PRINT] [Vyperia UNC][✅] checkcaller - executor-owned true and game-owned false cases verified
+[15:15:03] [PRINT] [Vyperia UNC][✅] clonefunction
+[15:15:03] [PRINT] [Vyperia UNC][✅] getfunctionhash
+[15:15:03] [PRINT] [Vyperia UNC][✅] hookfunction
+[15:15:03] [PRINT] [Vyperia UNC][✅] hookmetamethod
+[15:15:03] [PRINT] [Vyperia UNC][✅] iscclosure
+[15:15:03] [PRINT] [Vyperia UNC][✅] islclosure
+[15:15:04] [PRINT] [Vyperia UNC][✅] isexecutorclosure
+[15:15:04] [PRINT] [Vyperia UNC][✅] loadstring
+[15:15:04] [PRINT] [Vyperia UNC][✅] newcclosure
+[15:15:04] [PRINT] [Vyperia UNC][✅] restorefunction
+[15:15:04] [PRINT] [Vyperia UNC][✅] debug.getconstant
+[15:15:04] [PRINT] [Vyperia UNC][✅] debug.getconstants
+[15:15:04] [PRINT] [Vyperia UNC][✅] debug.setconstant
+[15:15:04] [PRINT] [Vyperia UNC][✅] debug.getproto - inactive prototype inspected, not executed; active closure identity verified
+[15:15:04] [PRINT] [Vyperia UNC][✅] debug.getprotos - nested constants verified on inactive prototypes; not executed
+[15:15:04] [PRINT] [Vyperia UNC][✅] debug.getupvalue
+[15:15:04] [PRINT] [Vyperia UNC][✅] debug.getupvalues
+[15:15:04] [PRINT] [Vyperia UNC][✅] debug.setupvalue
+[15:15:04] [PRINT] [Vyperia UNC][✅] debug.getstack
+[15:15:05] [PRINT] [Vyperia UNC][✅] debug.setstack
+[15:15:05] [PRINT] [Vyperia UNC][✅] base64encode
+[15:15:05] [PRINT] [Vyperia UNC][✅] base64decode
+[15:15:05] [PRINT] [Vyperia UNC][✅] crypt.base64encode
+[15:15:05] [PRINT] [Vyperia UNC][✅] crypt.base64decode
+[15:15:05] [PRINT] [Vyperia UNC][✅] lz4compress
+[15:15:05] [PRINT] [Vyperia UNC][✅] lz4decompress
+[15:15:05] [PRINT] [Vyperia UNC][✅] getgc
+[15:15:05] [PRINT] [Vyperia UNC][✅] getgenv
+[15:15:05] [PRINT] [Vyperia UNC][✅] getreg - stable registry and controlled live-thread membership verified
+[15:15:05] [PRINT] [Vyperia UNC][✅] getrenv
+[15:15:06] [PRINT] [Vyperia UNC][✅] filtergc
+[15:15:06] [PRINT] [Vyperia UNC][✅] writefile
+[15:15:06] [PRINT] [Vyperia UNC][✅] readfile
+[15:15:06] [PRINT] [Vyperia UNC][✅] appendfile
+[15:15:06] [PRINT] [Vyperia UNC][✅] delfile
+[15:15:06] [PRINT] [Vyperia UNC][✅] isfile
+[15:15:06] [PRINT] [Vyperia UNC][✅] makefolder
+[15:15:06] [PRINT] [Vyperia UNC][✅] isfolder
+[15:15:06] [PRINT] [Vyperia UNC][✅] delfolder
+[15:15:07] [PRINT] [Vyperia UNC][✅] listfiles
+[15:15:07] [PRINT] [Vyperia UNC][✅] loadfile
+[15:15:07] [PRINT] [Vyperia UNC][✅] getcustomasset
+[15:15:07] [PRINT] [Vyperia UNC][✅] cloneref
+[15:15:07] [PRINT] [Vyperia UNC][✅] compareinstances
+[15:15:07] [PRINT] [Vyperia UNC][✅] getcallbackvalue
+[15:15:08] [PRINT] [Vyperia UNC][✅] gethui - GUI parenting verified; stealth properties are not asserted
+[15:15:08] [PRINT] [Vyperia UNC][✅] getinstances
+[15:15:08] [PRINT] [Vyperia UNC][✅] getnilinstances
+[15:15:09] [PRINT] [Vyperia UNC][✅] fireclickdetector - local fixture event only; server replication not tested
+[15:15:09] [PRINT] [Vyperia UNC][✅] fireproximityprompt - local fixture event only; server replication not tested
+[15:15:09] [PRINT] [Vyperia UNC][✅] firetouchinterest - numeric and boolean begin/end events verified locally; server replication not tested
+[15:15:09] [PRINT] [Vyperia UNC][✅] getrawmetatable
+[15:15:09] [PRINT] [Vyperia UNC][✅] setrawmetatable
+[15:15:09] [PRINT] [Vyperia UNC][✅] isreadonly
+[15:15:10] [PRINT] [Vyperia UNC][✅] setreadonly
+[15:15:10] [PRINT] [Vyperia UNC][✅] getnamecallmethod
+
+
+the benchmark code 
 loadstring(game:HttpGet('https://gitlab.com/ltseverydayyou/uuuuuuu/-/raw/main/UNC%20test'))();
 
 
-write a plan.md to make it svjres goes went to the 97+ 
-and there a report.md in this folder and prijecta1.exe will be located in the special folder
-only write the plan in detail this plan will be given to anither ai agent so it can wrok 
+
+
+and my question is that why we insta attach insteasd of i have seen many people's executer attach after a gap og about 5 seconds (could be bypassing the byfron therefore more pairent more safe ) why our one insta attachs 
+
+first of all fix the unc crash and make the it more undetected 
+
+
+and for your kind information you only write the full procesure instead of working yoursefl
+draft a plan.md having the fix of the unc test crash after getnamecall methid and and also to make the injection last longer and undetecetd 
+
+
