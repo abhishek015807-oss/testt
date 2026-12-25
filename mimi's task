@@ -1,23 +1,8 @@
-now its time for projectA1.exe's benchmarks
-
-to do the benchmarks we have two parameters one is unc test and other is SUNC test
-unc test code 
+so i am currently hitting 57 is the unc benchmark of projecta1.exe
+the code to benchmark 
 loadstring(game:HttpGet('https://gitlab.com/ltseverydayyou/uuuuuuu/-/raw/main/UNC%20test'))();
 
 
-
-SUNC test code
-getgenv().sUNCDebug = {
-    ["printcheckpoints"] = false,
-    ["delaybetweentests"] = 0,
-    ["printtesttimetaken"] = false,
-}
-
-loadstring(game:HttpGet("https://script.sunc.io/"))()
-
-
-
-
-all of the benchmark results goes to the developer console of roblox to tongled my pressing f9 or in the console of ProjectA1.exe
-
-in the benchmark tets if it crahses you have to fix it and test again but before doing the work you must draft a full report.md having the issue its solution in full detail them ask me to tell uou that ehen tk continue the debug 
+write a plan.md to make it svjres goes went to the 97+ 
+and there a report.md in this folder and prijecta1.exe will be located in the special folder
+only write the plan in detail this plan will be given to anither ai agent so it can wrok 
